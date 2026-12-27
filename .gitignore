@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+lean/.lake/
+# local environment
+env.sh
+# LaTeX intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.blg
+paper/*.bbl
+paper/*Notes.bib
+paper/*.synctex.gz

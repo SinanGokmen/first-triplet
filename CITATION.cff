@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code or the Lean proofs, please cite them as below."
+title: "first-triplet: why the first excited state is a triplet"
+authors:
+  - family-names: "Gökmen"
+    given-names: "Sinan"
+    affiliation: "Istanbul Technical University"
+    email: "gokmens23@itu.edu.tr"
+repository-code: "https://github.com/SinanGokmen/first-triplet"
+license: MIT
+date-released: "2026-12-28"
+keywords:
+  - antiferromagnetism
+  - Heisenberg model
+  - Hubbard model
+  - alternant hydrocarbons
+  - singlet-triplet gap
+  - Lee-Yang theorem
+  - formal verification
+  - Lean 4
+references:
+  - type: unpublished
+    title: "Why the first excited state is a triplet: a theorem for antiferromagnets and alternant hydrocarbons"
+    authors:
+      - family-names: "Gökmen"
+        given-names: "Sinan"
+    year: 2026

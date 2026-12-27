@@ -1,0 +1,545 @@
+\documentclass[prb,twocolumn,superscriptaddress,amsmath,amssymb,floatfix]{revtex4-2}
+\usepackage{graphicx}
+\graphicspath{{../figures/}{figures/}}
+\usepackage{bm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfusetitle=false]{hyperref}
+\hypersetup{pdftitle={Why the first excited state is a triplet: a theorem for antiferromagnets and alternant hydrocarbons},pdfauthor={Sinan G\"okmen}}
+
+\newcommand{\up}{\uparrow}
+\newcommand{\dn}{\downarrow}
+\newcommand{\Tone}{\mathrm{T}_1}
+\newcommand{\Sone}{\mathrm{S}_1}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\LY}{\mathcal{L}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\qed}{\hfill$\blacksquare$}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\begin{document}
+\raggedbottom
+
+\title{Why the first excited state is a triplet:\\ a theorem for antiferromagnets and alternant hydrocarbons}
+
+\author{Sinan G\"okmen}
+\email{gokmens23@itu.edu.tr}
+\affiliation{Istanbul Technical University, Istanbul, T\"urkiye}
+
+\date{December 28, 2026}
+
+\begin{abstract}
+The first excited state of an antiferromagnet or of a conjugated molecule with a singlet ground state is usually a
+triplet. We prove that this is a law for two large classes of models. The first consists of Heisenberg magnets with
+two sublattices of equal total spin. The exchange is antiferromagnetic between the sublattices and ferromagnetic or
+zero inside them; the size of the atomic spins, the strengths of the couplings, and the geometry are arbitrary. The
+second consists of alternant molecules in the half-filled Hubbard model: the atoms form two classes of equal size,
+and electrons hop only between the classes. In both cases the ground state is a singlet, and no other singlet lies
+below the lowest triplet. The theorem of Lieb and Mattis orders the lowest levels of different total spin, but it
+does not exclude a second singlet below the triplet. For rings of equal spins our result proves that the first excited
+energy belongs to a state with spin one, as conjectured by Schnack in 2000. For molecules it shows what an inverted
+singlet--triplet gap, as sought for light-emitting diodes, requires: for example a bond inside one class, unequal
+atoms, or repulsion that reaches beyond a single atom. Examples show that each of these can be enough. The proof follows
+the zeros of the wave function, in the spirit of Lee and Yang. It has been checked completely with the proof assistant
+Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Excite an antiferromagnet whose ground state is a singlet. The first level above it is, as a rule, a triplet.
+Conjugated molecules behave in the same way: the lowest triplet $\Tone$ lies below the first excited singlet $\Sone$.
+This order limits organic light-emitting diodes, because most of the excited states that the current creates are
+triplets, and these hardly emit. In recent years a few molecules have been found in which the order is reversed
+\cite{deSilva2019,Ehrmaier2019,Aizawa2022}, and more are being sought \cite{Blaskovits2023,Garner2023,Majumdar2025}.
+Which systems must obey the rule? And what does a system need in order to break it?
+
+For magnets there is a partial answer. Marshall \cite{Marshall1955}, Lieb, Schultz, and Mattis \cite{LSM1961}, and
+Lieb and Mattis \cite{LiebMattis1962} studied magnets that consist of two sublattices and are not frustrated. If both
+sublattices have the same spin, the ground state is a singlet, and the lowest energy $E(S)$ of the levels with total
+spin $S$ increases with $S$. This theorem compares the lowest levels of different spins. It does not say where the
+\emph{second} singlet lies (Fig.~\ref{fig:overview}). In frustrated magnets the second singlet can be very low: at the
+point found by Majumdar and Ghosh the ring has two singlet ground states \cite{Majumdar1969}. For rings of $N$ equal
+spins, Schnack conjectured in 2000, from numerical results for up to ten spins, that for even $N>5$ ``the first excited
+state has $S=1$ and is threefold degenerate'' \cite{Schnack2000}. We are not aware of a proof, neither for rings nor
+for other unfrustrated magnets.
+
+For molecules the situation is similar. Lieb proved in 1989 that the half-filled Hubbard model on two sublattices of
+equal size has a singlet ground state \cite{Lieb1989}. His method also orders the gaps for charge and spin
+excitations \cite{Tian1998}, but not the excited singlets and triplets.
+
+\begin{figure*}
+\includegraphics[width=0.97\textwidth]{overview}
+\caption{The theorem in one picture. Left: a magnet with two sublattices (black and white) of equal spin. Center: an
+alternant hydrocarbon; its carbon atoms form two classes of equal size, and every bond joins different classes. Right:
+the energy levels of both. For magnets, Lieb and Mattis proved that the lowest level with $S\ge1$ is a triplet. The new
+part is that no second singlet lies below it.}
+\label{fig:overview}
+\end{figure*}
+
+Here we prove the rule in both cases, for every number of atoms, every geometry, and all strengths of the couplings.
+The proof of Lieb and Mattis uses the signs of the wave function. Ours uses its zeros. When one sublattice has been
+turned over, the wave function becomes a polynomial that has no zeros in the unit disc, a property that goes back to
+Lee and Yang \cite{YangLee1952,LeeYang1952}. A second singlet below the triplet would create zeros in the disc
+(Fig.~\ref{fig:proof}). Section~\ref{sec:results} contains the results, Sec.~\ref{sec:proof} the proof, and
+Sec.~\ref{sec:lean} the computer check. Section~\ref{sec:discussion} discusses what the theorem means for magnets and
+for light-emitting molecules, and what it leaves open.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Magnets}
+
+Atoms $x$ with spins $\bm S_x$ of any size interact by
+\begin{equation}
+H=\sum_{x<y}J_{xy}\,\bm S_x\cdot\bm S_y .
+\label{eq:heisenberg}
+\end{equation}
+We call the magnet \emph{balanced and unfrustrated} if the atoms can be divided into two sublattices $A$ and $B$ such
+that (i) $J_{xy}\ge0$ if $x$ and $y$ belong to different sublattices and $J_{xy}\le0$ if they belong to the same one,
+(ii) the couplings connect all atoms, and (iii) the spins of $A$ and those of $B$ add up to the same value.
+
+\begin{theorem}[Magnets]
+\label{thm:magnets}
+The ground state of a balanced unfrustrated magnet is a singlet, and it is not degenerate. The next energy level
+belongs to a triplet. In particular, no excited singlet lies below the lowest triplet.
+\end{theorem}
+
+Let $E_0$ be the energy of the ground state, $E(\Tone)$ that of the lowest triplet, and $E(\Sone)$ that of the first
+excited singlet. Theorem~\ref{thm:magnets} says that the ratio
+\begin{equation}
+R=\frac{E(\Sone)-E_0}{E(\Tone)-E_0}
+\label{eq:ratio}
+\end{equation}
+is at least one. It does not exclude $R=1$, a singlet that has by accident exactly the energy of the triplet. We have
+never found such an accident. It is impossible if all pairs of atoms on the same sublattice are coupled
+ferromagnetically:
+
+\begin{theorem}[Separation]
+\label{thm:separation}
+If, in addition, $J_{xy}\le-\kappa<0$ for all pairs of atoms on the same sublattice, then
+$E(\Sone)\ge E(\Tone)+\kappa$.
+\end{theorem}
+
+\emph{Proof.} Up to a constant, $H+\frac\kappa2\bm S^2$ is the Hamiltonian~(\ref{eq:heisenberg}) with the couplings
+$J_{xy}+\kappa$. It satisfies the hypotheses of Theorem~\ref{thm:magnets}. Compared with $H$, all singlets have the
+same energies, and all triplets are higher by $\kappa$. \qed
+
+\begin{figure}
+\includegraphics[width=\columnwidth]{rings}
+\caption{Rings of equal spins with nearest-neighbor exchange: the ratio $R$ of Eq.~(\ref{eq:ratio}) from exact
+diagonalization. Schnack's conjecture that the first excited state has $S=1$ means that $R$ is never below one.}
+\label{fig:rings}
+\end{figure}
+
+A ring with an even number of equal spins is balanced and unfrustrated. Theorem~\ref{thm:magnets} therefore proves
+that its first excited energy belongs to $S=1$, as conjectured by Schnack, for all even $N$ and all spins.
+Figure~\ref{fig:rings} shows examples. The smallest values belong to spins $1/2$, where $R$ falls from 2 for four spins
+to 1.65 for sixteen. The conjecture also says that the level is exactly threefold degenerate. The triplet is unique by
+Marshall's argument; what we do not prove for rings is that no singlet coincides with it.
+
+\subsection{Molecules}
+
+In the Hubbard model of a molecule with one orbital per atom,
+\begin{equation}
+H=-\sum_{x,y,\sigma}t_{xy}\,c^\dagger_{x\sigma}c_{y\sigma}+U\sum_xn_{x\up}n_{x\dn},
+\label{eq:hubbard}
+\end{equation}
+where $t_{xy}=t_{yx}$ is real. The molecule is \emph{alternant} \cite{Coulson1940} if the atoms can be divided into two
+classes such that $t_{xy}=0$ within each class. This includes $x=y$: all atoms have the same site energy. Benzene and
+naphthalene are alternant. A molecule with a ring of odd length is not, because two neighbors in the ring belong to
+the same class.
+
+\begin{theorem}[Molecules]
+\label{thm:molecules}
+Let an alternant molecule be connected, with two classes of equal size, one electron per atom, and $U>0$. Then the
+ground state is a singlet, and it is not degenerate. The next energy level belongs to a triplet. In particular, no
+excited singlet lies below the lowest triplet.
+\end{theorem}
+
+\begin{figure*}
+\includegraphics[width=0.97\textwidth]{isomers}
+\caption{One bond decides. The ratio $R$ of Eq.~(\ref{eq:ratio}) in the Hubbard model for two pairs of isomers.
+Naphthalene and benzocyclobutadiene are alternant, and the triplet comes first for every $U$
+(Theorem~\ref{thm:molecules}). In azulene and pentalene the central bond, drawn in orange, joins two atoms of the same
+class. There the singlet comes first from about $U=1.5t$ and $U=0.75t$ on.}
+\label{fig:isomers}
+\end{figure*}
+
+The amplitudes $t_{xy}$ between the classes are arbitrary real numbers of either sign, so the statement holds for every
+position of the nuclei. It therefore survives when the nuclei relax separately in $\Sone$ and in $\Tone$, as long
+as the molecule stays alternant and the energy that depends only on the nuclei is the same for both states. The
+repulsion may also differ from atom to atom if it is written as $\sum_xU_x(n_{x\up}-\frac12)(n_{x\dn}-\frac12)$.
+
+Figure~\ref{fig:isomers} compares isomers. Naphthalene and azulene consist of the same ten atoms, and their graphs
+differ in the position of one bond. In naphthalene the triplet comes first for every $U$. In azulene and in pentalene
+the central bond joins two atoms of the same class, and the excited singlet can fall below the triplet.
+
+\subsection{Each hypothesis is needed}
+
+Figure~\ref{fig:hypotheses} shows what happens when one hypothesis is given up gradually.
+
+\emph{Frustration.} In a ring of twelve spins $1/2$ we add a coupling $J'$ between second neighbors, which belong to the
+same sublattice. For $J'\le0$ Theorem~\ref{thm:magnets} applies. For $J'>0$ the ratio $R$ decreases further and
+reaches one at $J'=0.24J$. This crossing of singlet and triplet is well known: Okamoto and Nomura used it to locate the
+transition to the dimerized phase at $J'=0.2411J$ in the infinite chain \cite{Okamoto1992}. Our theorem says that no
+such crossing can happen without frustration, as long as only pairs of spins interact.
+
+\begin{figure*}
+\includegraphics[width=0.97\textwidth]{hypotheses}
+\caption{Giving up one hypothesis at a time. The ratio $R$ of Eq.~(\ref{eq:ratio}) as a function of a perturbation that
+violates the hypotheses of the theorems. Blue marks the range in which a theorem applies. In the shaded region an
+excited singlet lies below the triplet. In the second panel $U=3t$; site energies are $\pm d/2$ on the two classes.}
+\label{fig:hypotheses}
+\end{figure*}
+
+\emph{A bond inside one class.} A ring of eight atoms becomes pentalene when a bond is inserted between two opposite
+atoms, which belong to the same class. If its strength $t'$ grows from 0 to $t$ at $U=3t$, the order changes at
+$t'=0.84t$.
+
+\emph{Unequal atoms.} If the two classes have the site energies $\pm d/2$, the ring of eight atoms with $U=2t$ has its
+excited singlet below the triplet for $d>0.69t$.
+
+\emph{Repulsion between neighbors.} In a square of four atoms with $U=4t$, a repulsion $V$ between neighbors reverses
+the order for $V>0.45U$.
+
+If the two classes have different sizes, or if the number of electrons differs from the number of atoms, the ground
+state itself can be a triplet. Examples are one atom bonded to three others, and benzene with four electrons.
+
+\subsection{Beyond the theorem: long-range repulsion}
+
+The repulsion between electrons in a real molecule is not restricted to one atom. The usual model for this case was
+introduced by Pariser and Parr \cite{PariserParr1953} and by Pople \cite{Pople1953}, and Ohno's formula
+\cite{Ohno1964} gives the repulsion as a function of the distance. Theorem~\ref{thm:molecules} does not cover it. In
+some cases the more distant repulsion can be absorbed into a smaller effective $U$ \cite{Schuler2013}.
+Figure~\ref{fig:ppp} shows the levels of eleven molecules in this model. In all eight alternant molecules the triplet
+comes first. In azulene and pentalene the singlet comes first, by 0.10 and 0.31~eV. For pentalene in its symmetric
+structure an inverted gap is also known from more accurate calculations \cite{Garner2023}. In real azulene the
+triplet is lower, but only by 0.05~eV \cite{Vosskoetter2015}.
+
+\begin{figure}
+\includegraphics[width=\columnwidth]{ppp}
+\caption{Lowest triplet and first excited singlet with long-range repulsion (Pariser--Parr--Pople model, Ohno's
+formula, $U=11.26$~eV, $t=2.4$~eV, all bonds 1.40~\AA). This model is not covered by the theorem, but all alternant
+molecules in the list follow the rule. Orange: the singlet comes first.}
+\label{fig:ppp}
+\end{figure}
+
+\section{Proof}
+\label{sec:proof}
+
+We first treat spins $1/2$, then larger spins and electrons. For spins the proof below is complete, apart from two
+classical facts that are quoted.
+
+\subsection{States as polynomials}
+
+Let there be $n$ spins $1/2$ on each sublattice. Our reference is the N\'eel state, in which the spins of $A$ point up
+and those of $B$ point down. We describe every configuration by the set $K$ of spins that are turned over relative to
+the N\'eel state. The total $S_z$ vanishes if $K$ contains equally many atoms of $A$ and $B$. A state with $S_z=0$ is a
+function $\psi(K)$. We include Marshall's sign $(-1)^{\abs{K\cap A}}$ in the definition of $\psi$. To every state
+belongs the polynomial
+\begin{equation}
+f_\psi(z)=\sum_K\psi(K)\prod_{x\in K}z_x ,
+\label{eq:poly}
+\end{equation}
+with one complex variable for each atom. It is of first degree in each variable. Up to a factor, $f_\psi(z)$ is the
+overlap of $\psi$ with a product state in which every spin has its own direction. Here $\abs{z_x}<1$ means that spin
+$x$ still points into the same hemisphere as in the N\'eel state.
+
+Let $\LY$ be the set of all complex states whose polynomial has \emph{no zeros} with $\abs{z_x}<1$ for all $x$. The
+N\'eel state has $f=1$. It belongs to $\LY$, and so do all states that are sufficiently close to it.
+
+\subsection{Every bond preserves this property}
+
+In the variables $z$ the exchange interaction is simple. Consider $f$ as a function of the two variables of a bond,
+$f=a+bz_x+cz_y+dz_xz_y$. Then
+\begin{align}
+\tfrac14-\bm S_x\cdot\bm S_y:&\quad f\mapsto\tfrac12(a+d)(1+z_xz_y) ,\label{eq:opposite}\\
+\tfrac14+\bm S_x\cdot\bm S_y:&\quad f\mapsto\tfrac12f(z_y,z_x) \label{eq:same}
+\end{align}
+for a pair on different sublattices and on the same sublattice, respectively. The first operator projects on the
+singlet of the pair, and the second exchanges the two spins.
+
+\begin{lemma}
+\label{lem:bond}
+Let $f=a+bz_x+cz_y+dz_xz_y$ have no zeros for $\abs{z_x},\abs{z_y}<1$, and let $\kappa\ge0$. Then
+$f+\kappa(a+d)(1+z_xz_y)$ and $f+\kappa f(z_y,z_x)$ have no zeros there either.
+\end{lemma}
+
+\emph{Proof.} From $z_x=0$ we get $\abs c\le\abs a$, and from $z_y=0$ we get $\abs b\le\abs a$. For $\abs{z_x}=1$ we have
+$\abs{c+dz_x}\le\abs{a+bz_x}$. The average over the circle gives $\abs c^2+\abs d^2\le\abs a^2+\abs b^2$. The same
+with $x$ and $y$ exchanged gives $\abs b^2+\abs d^2\le\abs a^2+\abs c^2$. The sum of both is $\abs d\le\abs a$. At
+$z_x=0$ the two new functions, divided by $a\ne0$, are
+\[
+1+\frac{cz_y}a+\kappa\Bigl(1+\frac da\Bigr)\quad\text{and}\quad
+1+\frac{cz_y}a+\kappa\Bigl(1+\frac{bz_y}a\Bigr).
+\]
+Both have a positive real part. Every other point can be moved to $z_x=0$ by a transformation of the disc: replace $z_x$ by
+$(z_x+u)/(1+\cc uz_x)$, and replace $z_y$ by $(z_y-\cc u)/(1-uz_y)$ in the first case and by $(z_y+u)/(1+\cc uz_y)$ in
+the second. Up to factors without zeros, these substitutions preserve the form of $f$ and both operations. \qed
+
+The substitutions are spin rotations with complex angles. That Heisenberg bonds preserve such a property is known from
+Asano \cite{Asano1970} and from Suzuki and Fisher \cite{SuzukiFisher1971}, who used it for partition functions; for the
+general theory see Ref.~\cite{Borcea2009}. For recent applications to quantum Hamiltonians see
+Refs.~\cite{Rayudu2026gap,Rayudu2026fermions}.
+
+By Eqs.~(\ref{eq:opposite}) and (\ref{eq:same}), the Hamiltonian of an unfrustrated magnet is a constant minus a sum of
+such operators with nonnegative coefficients. The operator $e^{-tH}$ with $t>0$ is, up to a positive factor, a limit of
+products of the operators in Lemma~\ref{lem:bond}. Hence it maps $\LY$ into $\LY$. (By Hurwitz's theorem a limit of
+functions without zeros has no zeros or vanishes identically, and $e^{-tH}$ is invertible.)
+
+\subsection{The second level}
+
+\begin{figure*}
+\includegraphics[width=0.97\textwidth]{proof}
+\caption{Why a second singlet cannot come before the triplet, shown for a ring of ten spins $1/2$. Dots: the zeros of
+$f_\psi(zu)$ as a function of the single variable $z$, for fourteen random choices of $u$ with $\abs{u_x}=1$. For the
+ground state all zeros lie on the unit circle. A small admixture of the triplet moves all of them outwards. A small
+admixture of the excited singlet with an imaginary coefficient moves some of them into the disc (orange). As $e^{-tH}$
+preserves the property of having no zeros in the disc, such an admixture must die out faster than the triplet.}
+\label{fig:proof}
+\end{figure*}
+
+Let $F$ turn all spins over, $F\psi(K)=\psi(K^{\mathrm c})$, where $K^{\mathrm c}$ is the complement of $K$. $F$
+commutes with $H$. We call a state even if $F\psi=\psi$ and odd if $F\psi=-\psi$. In our variables a state with total
+spin $S$ and $S_z=0$ is even for even $S$ and odd for odd $S$. For two spins, for example, the singlet has the
+polynomial $1+z_xz_y$ and the triplet has $1-z_xz_y$.
+
+\begin{theorem}[Second level]
+\label{thm:second}
+Let $\mu$ be the lowest energy of the odd states with $S_z=0$. Among the states with $S_z=0$ there is at most one level
+below $\mu$, and it is not degenerate.
+\end{theorem}
+
+\emph{Proof.} Write $f_\psi=l_x+z_xh_x$, where $l_x$ and $h_x$ do not contain $z_x$. If $\psi\in\LY$, then
+$\abs{h_x}\le\abs{l_x}$ as long as the other variables lie in the disc. By continuity
+\begin{equation}
+q(\psi)=\abs{l_x}^2-\abs{h_x}^2\ge0\quad\text{if }\abs{z_y}=1\text{ for all }y .
+\label{eq:q}
+\end{equation}
+For a real even state, the exchange of $K$ and $K^{\mathrm c}$ shows that $h_x=\cc{l_x}\prod_{y\ne x}z_y$ at these
+points. For two real even states $\varphi$, $\chi$ and real $\tau$ it follows that
+\begin{equation}
+q(\varphi+i\tau\chi)=-4\tau\im\bigl[\cc{l_x(\varphi)}\,l_x(\chi)\bigr].
+\label{eq:im}
+\end{equation}
+
+Let $G$ be the normalized ground state with $S_z=0$. By Marshall's theorem it is unique, and all its amplitudes
+$G(K)$ are positive. Suppose that there is another level $E<\mu$ with a real eigenstate $X$ orthogonal to $G$. Both $G$
+and $X$ are even, because an odd part would have an energy below $\mu$. Let $p$ be the N\'eel state. For small
+real $\tau$ both states $p\pm i\tau X$ belong to $\LY$. Therefore $\LY$ also contains
+\[
+e^{-tH}(p\pm i\tau X)=a_t+b_t\pm i\tau e^{-tE}X ,
+\]
+where $a_t$ is the even and $b_t$ the odd part of $e^{-tH}p$. For large $t$ we have $e^{tE_0}a_t\to gG$ with
+$g=G(\varnothing)>0$, and $\norm{b_t}\le e^{-t\mu}$. We insert this into Eq.~(\ref{eq:q}), use Eq.~(\ref{eq:im}) for the
+even part, multiply by $e^{t(E_0+E)}$, and let $t\to\infty$. All terms with $b_t$ disappear because $\mu>E$. What
+remains is
+\begin{equation}
+\mp4\tau g\,\im\bigl[\cc{l_x(G)}\,l_x(X)\bigr]\ge0
+\label{eq:squeeze}
+\end{equation}
+for both signs. So the imaginary part vanishes whenever all variables have modulus one. With the relation between
+$h_x$ and $l_x$ this means
+\begin{equation}
+l_x(G)\,h_x(X)=h_x(G)\,l_x(X)
+\label{eq:rigid}
+\end{equation}
+at these points. Both sides are polynomials, so Eq.~(\ref{eq:rigid}) holds everywhere. It says that
+$\partial(f_X/f_G)/\partial z_x=0$. As this is true for every $x$, the state $X$ is a multiple of $G$. This is a
+contradiction. \qed
+
+Figure~\ref{fig:proof} shows what the proof says. The state $X$ enters with an imaginary coefficient, and by
+Eq.~(\ref{eq:im}) such an admixture always violates the inequality for one of its two signs. The evolution $e^{-tH}$ can
+only avoid this if the admixture dies out at least as fast as the odd states, which are allowed to push the zeros
+outwards.
+
+\subsection{From odd states to the triplet}
+
+An odd state has odd total spin, hence $S\ge1$. By Lieb and Mattis \cite{LiebMattis1962} the lowest level with $S\ge1$
+is a triplet, and therefore $\mu=E(\Tone)$. A state orthogonal to $G$ with $S_z=0$ has at least the energy $\mu$ by
+Theorem~\ref{thm:second}. A state with $S_z\ne0$ has $S\ge1$, and again its energy is at least $E(\Tone)$. This proves
+Theorem~\ref{thm:magnets} for spins $1/2$.
+
+\subsection{Larger spins}
+
+Replace an atom of spin $s$ by $2s$ spins $1/2$. The states of the atom are those states of the small spins that do not
+change when the small spins are permuted. If each small spin of $x$ is coupled to each small spin of $y$ by $J_{xy}$,
+the new Hamiltonian agrees with the old one on these states, and it is again balanced and unfrustrated. By
+Theorem~\ref{thm:magnets} for spins $1/2$ it has a ground state $G$ and a lowest triplet with nothing in between. Both
+are unique for their value of $S_z$, and their amplitudes in the frame of Marshall are positive. So they do not change
+under the permutations, and they are states of the original magnet. \qed
+
+\subsection{Electrons}
+
+\begin{figure*}
+\includegraphics[width=0.93\textwidth]{proof_map}
+\caption{The structure of the proof. One abstract theorem serves magnets and molecules. ``Odd'' refers to the
+operation that turns all spins over and, for electrons, also exchanges electrons and holes.}
+\label{fig:map}
+\end{figure*}
+
+For electrons the same plan works (Fig.~\ref{fig:map}). Let the molecule have $2n$ atoms and $n$ electrons of each
+spin. The reference is again the N\'eel state: one electron on every atom, with spin up on one class and down on the
+other. A configuration is described by the set $K$ of those of the $4n$ spin orbitals whose occupation differs from the
+reference. In these variables,
+\begin{align}
+-H=\sum_{u,v}\tau_{uv}\,(c_u^\dagger c_v^\dagger+c_vc_u)+\frac U2\sum_xP_x+\text{const},
+\label{eq:pairs}
+\end{align}
+where $u$ and $v$ run over the orbitals of the two classes. Hopping creates or destroys pairs, and the projector $P_x$
+selects configurations in which both or none of the two orbitals of atom $x$ belong to $K$.
+
+\emph{Zeros.} The product states are replaced by Gaussian states. For a complex antisymmetric matrix $Q$, whose rows
+belong to the spin orbitals, let
+\begin{equation}
+F_\psi(Q)=\sum_K\psi(K)\Pf Q_K ,
+\label{eq:pfaffian}
+\end{equation}
+where $Q_K$ is the part of $Q$ that belongs to $K$ and $\Pf$ is the Pfaffian. Now $\LY$ is the set of states with
+$F_\psi(Q)\ne0$ for all $\norm Q\le1$. The states near the reference belong to it, because $\abs{\Pf Q_K}\le1$. The
+operators $e^{\tau(c^\dagger_uc^\dagger_v+c_vc_u)}$ transform Gaussian states into Gaussian states with $\norm Q\le1$ and
+hence preserve $\LY$. For $1+\kappa P_x$ we multiply the rows and columns of the two orbitals of $x$ by $z$ and $w$. Then
+$F_\psi=a+bz+cw+dzw$ has no zeros for $\abs z,\abs w\le1$, and Lemma~\ref{lem:bond} with a continuity argument gives
+$a+b+c+d+\kappa(a+d)\ne0$. A theorem of this kind for the partition functions of such models was proved recently
+\cite{Rayudu2026fermions}.
+
+\emph{Second level.} Pair every orbital of one class with one of the other, and let $Q$ connect only partners, with
+elements $\pm z_uz_v$. Then $F_\psi$ is a polynomial of the form~(\ref{eq:poly}), and the proof of
+Theorem~\ref{thm:second} applies to it. Every configuration that occurs is a union of such pairs for some pairing, so
+that $X$ and $G$ would again be proportional. Hence at most one level lies below the lowest odd state. Marshall's
+theorem was used in that proof only to show that the reference is not orthogonal to the ground state. For electrons
+this follows from the zeros: the amplitudes of a real state in $\LY$ satisfy $\abs{\psi(K)}\le\abs{\psi(\varnothing)}$,
+because the last coefficient of a polynomial in one variable without zeros in the disc is not larger than the first. If
+the reference $p$ were orthogonal to a ground state $G$, the states $e^{-tH}(p+\tau G)$ would violate this for large
+$t$, or $p$ would overlap with another ground state, which then takes the place of $G$. Here odd refers to the exchange
+of occupied and empty orbitals, with suitable signs. In terms of the spin $S$ and the pseudospin $J$, the second SU(2)
+symmetry of the model \cite{YangZhang1990}, this operation is $(-1)^{S+J}$.
+
+\emph{Odd states.} Let $E_1$ be the lowest energy with $S\ge1$. It remains to show that odd states have at least this
+energy. If $S\ge1$, there is nothing to show. If $S=0$, then $J\ge1$. Exchange electrons and holes for spin down. This
+turns the repulsion into an attraction and exchanges $S$ and $J$. The state now has spin at least one, so there is a
+state of the same energy with $n+1$ electrons of spin up and $n-1$ of spin down. Lieb's inequality \cite{Lieb1989}
+compares such a state with two others that have $(n+1,n+1)$ and $(n-1,n-1)$ electrons: in the attractive model their
+mean energy is not higher. Translated back to the repulsive model, both have $S_z=\pm1$, and their energies are at least
+$E_1$. That $E_1$ belongs to a triplet and lies above the ground state follows as in Ref.~\cite{Lieb1989}. \qed
+
+\section{The computer check}
+\label{sec:lean}
+
+\begin{table}
+\footnotesize
+\caption{The main statements and their names in the Lean project.}
+\label{tab:lean}
+\begin{ruledtabular}
+\begin{tabular}{ll}
+Statement & Name in Lean\\ \hline
+Theorem \ref{thm:magnets}, spins $1/2$ & \lean{first\_excited\_state\_is\_triplet}\\
+Theorem \ref{thm:magnets}, all spins & \lean{first\_excited\_state\_any\_spin}\\
+Theorem \ref{thm:separation}, spins $1/2$ & \lean{singlets\_separated}\\
+Theorem \ref{thm:separation}, all spins & \lean{singlets\_separated\_any\_spin}\\
+Theorem \ref{thm:molecules} & \lean{hubbardU\_first\_excited\_triplet}\\
+Theorem \ref{thm:molecules}, different $U_x$ & \lean{hubbard\_first\_excited\_triplet}\\
+Lemma \ref{lem:bond} & \lean{bidisc\_opposite}\\
+ & \lean{bidisc\_same}\\
+Theorem \ref{thm:second}, abstract & \lean{second\_level}\\
+ & \lean{passage}\\
+Theorem \ref{thm:second}, electrons & \lean{fermi\_second\_level}\\
+Lieb's inequality & \lean{energy\_le}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+All theorems have been formalized in the proof assistant Lean~4 \cite{Lean4} with its library mathlib
+\cite{mathlib}. The program checks every step of a proof down to the axioms of mathematics. The project has about
+10\,000 lines and 586 theorems (Table~\ref{tab:lean}). It includes the results of Marshall, of Lieb and Mattis, and of
+Lieb that we quoted above, in the form in which they are needed. An automatic audit confirms that no step is missing and
+that only the three standard axioms of Lean are used. The formal proof works with small discrete steps instead of
+$e^{-tH}$; otherwise it follows Sec.~\ref{sec:proof}.
+
+What remains to be trusted are the definitions. A Python program translates them literally and compares the resulting
+operators with textbook matrices. It also notices definitions that were made wrong on purpose.
+
+The numbers in the figures come from exact diagonalization and are not part of the formal proof. We also tested the
+theorems on 1060 random magnets with spins from $1/2$ to 2 and on 260 random molecules, with couplings that vary over
+four orders of magnitude. No counterexample was found, whereas every violation of a hypothesis listed in
+Sec.~\ref{sec:results} produced one.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Magnets}
+
+In an unfrustrated magnet with a singlet ground state, the spin gap and the gap to the first excited state are the same
+thing. This is often taken for granted; now it is a theorem. It applies to finite clusters and lattices with any
+pattern of bonds, and to molecular rings such as Cr$_8$ with its eight spins $3/2$ \cite{Carretta2003}, as far as they
+are described by Eq.~(\ref{eq:heisenberg}). In simulations the gap is often computed from the lowest level with $S_z=1$;
+the theorem guarantees that this is the gap of the whole system. Conversely, a singlet below the lowest triplet is evidence of frustration
+or of interactions other than exchange between pairs. The zeros show the same difference: in a frustrated ring
+they leave the unit circle (Fig.~\ref{fig:frustrated}).
+
+\begin{figure}
+\includegraphics[width=0.94\columnwidth]{frustrated}
+\caption{Zeros of the ground state as in Fig.~\ref{fig:proof}, for rings of ten spins $1/2$ without (left) and with
+(right) a second-neighbor coupling $J'$. With frustration the zeros leave the circle and enter the disc.}
+\label{fig:frustrated}
+\end{figure}
+
+\subsection{Light-emitting molecules}
+
+For a molecule with an inverted gap the theorem is a list of requirements. In the Hubbard model at least one of the
+following must hold.
+
+(1) Two atoms of the same class are bonded, as in every ring of odd length. The non-alternant hydrocarbons proposed as
+emitters \cite{Blaskovits2023,Garner2023} belong to this group.
+
+(2) The atoms differ, for example by nitrogen or boron atoms. The first known molecules with an inverted gap, the
+azaphenalenes \cite{deSilva2019,Ehrmaier2019,Aizawa2022}, belong here. A search among 30\,797 polycyclic aromatic
+hydrocarbons with boron and nitrogen atoms found 72 candidates \cite{Majumdar2025}.
+
+(3) The two classes have different sizes, or there is not one electron per atom.
+
+(4) The repulsion between electrons on different atoms is important and cannot be absorbed into an effective $U$.
+
+As long as (1)--(4) are excluded, neither bond alternation, nor twisting, nor a different size or shape of the carbon
+skeleton can invert the gap.
+
+\subsection{Limits and open questions}
+
+The theorem is a statement about models. Equation~(\ref{eq:hubbard}) contains one orbital per atom and repulsion only
+within an atom. Figure~\ref{fig:ppp} suggests that the rule holds more generally for alternant
+hydrocarbons with realistic repulsion, but Fig.~\ref{fig:hypotheses} shows that it cannot hold for arbitrary repulsion
+between neighbors. It would be useful to know which repulsions $V_{xy}$ are allowed.
+
+We do not exclude that an excited singlet coincides exactly with the lowest triplet. Theorem~\ref{thm:separation} shows
+that this can only happen if some atoms on the same sublattice are not coupled directly. We expect that it never
+happens.
+
+For infinite systems the theorem gives only the weak inequality for the limits of the energies.
+
+Finally, our method uses that both sublattices have the same spin, and it does not apply to ferrimagnets. For
+ferromagnets the corresponding statement is that the first excited level has the maximal spin minus one. It was proved
+for chains \cite{Nachtergaele2005}, and for spins $1/2$ on any lattice it follows from the proof of Aldous' conjecture
+\cite{Caputo2010}. Theorem~\ref{thm:magnets} is the counterpart for antiferromagnets.
+
+\begin{acknowledgments}
+The mathematical arguments, the code and the text of this manuscript were developed with the assistance of an AI system
+(Claude, Anthropic); the author is responsible for the content.
+\end{acknowledgments}
+
+\section*{Data availability}
+
+The Lean project, the programs, and the data of the figures are available at
+\url{https://github.com/SinanGokmen/first-triplet}.
+
+\bibliography{refs}
+
+\end{document}
