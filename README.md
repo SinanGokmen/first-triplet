@@ -62,12 +62,12 @@ frustration.
 has spin 1 if the number of spins is even and larger than five. The theorem proves this for every even ring and every size of the spins. He also
 expected that no other level has exactly the same energy. That part is not proved here.
 
-![The ratio for rings of spins 1/2 to 5/2. All values lie above 1.](figures/rings.png)
+<p align="center"><img src="figures/rings.png" width="480" alt="The ratio for rings of spins 1/2 to 5/2. All values lie above 1."></p>
 
 **4. Closer to real molecules.** In real molecules electrons also repel each other from atom to atom. The theorem does not cover this. In the standard
 model for it (Pariser–Parr–Pople) all eight two-color molecules that we calculated still follow the rule. Azulene and pentalene do not.
 
-![Energies of the lowest triplet and the first excited singlet for eleven molecules.](figures/ppp.png)
+<p align="center"><img src="figures/ppp.png" width="480" alt="Energies of the lowest triplet and the first excited singlet for eleven molecules."></p>
 
 ## What is proved, and how
 
