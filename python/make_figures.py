@@ -1,4 +1,4 @@
-"""All figures of the paper and of the front page.
+"""All figures of the paper.  The dark pictures of the front page are made by make_pictures.py.
 
 Run:  python make_figures.py              all figures
       python make_figures.py isomers      selected figures
@@ -272,26 +272,6 @@ def overview():
     return fig
 
 
-def cover():
-    """Front page and link preview, 16:9."""
-    fig, ax = d.canvas(12.8, 7.2)
-    say(ax, 0.55, 6.62, "Why the first excited state is a triplet", 31, weight="bold")
-    say(ax, 0.57, 5.98, "A theorem for magnets and molecules whose atoms split into two equal classes", 17.5, color=MUTE)
-    for x, w in ((0.5, 3.55), (4.25, 3.55), (8.0, 4.3)):
-        d.card(ax, x, 1.45, w, 4.1, r=0.14)
-    for x, t in ((2.275, "a magnet"), (6.025, "a hydrocarbon"), (10.15, "their energy levels")):
-        say(ax, x, 5.2, t, 18, ha="center", weight="bold")
-    magnet_ring(ax, 2.275, 3.62, 0.82, size=1.33)
-    V, e = m.MOLECULES["naphthalene"]
-    d.molecule(ax, V, e, m.fused(V, 5), 6.025, 3.62, 0.74, r=0.135, lw=2.8)
-    say(ax, 2.275, 1.95, "neighboring spins\nfavor opposite directions", 14, ha="center")
-    say(ax, 6.025, 1.95, "every bond joins a black\nto a white carbon atom", 14, ha="center")
-    ladder(ax, 8.25, 1.95, 1.72, 1.42)
-    say(ax, 0.57, 0.82, "Every step of the proof is checked by a computer (Lean 4).", 16, weight="bold")
-    say(ax, 0.57, 0.40, "A magnet or molecule in which a singlet comes first must break one of the assumptions.", 14.5, color=MUTE)
-    return fig
-
-
 def proof_map():
     """How the proof is put together."""
     fig, ax = d.canvas(6.6, 3.75)
@@ -320,13 +300,13 @@ def proof_map():
 
 # ---------------------------------------------------------------------------------------------
 FIGURES = {"overview": overview, "isomers": isomers, "hypotheses": hypotheses, "rings": rings, "ppp": ppp, "proof": proof,
-           "frustrated": frustrated, "proof_map": proof_map, "cover": cover}
+           "frustrated": frustrated, "proof_map": proof_map}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for name in sys.argv[1:] or FIGURES:
         fig = FIGURES[name]()
         fig.savefig(os.path.join(OUT, name + ".pdf"))
-        fig.savefig(os.path.join(OUT, name + ".png"), dpi=125 if name == "cover" else 260)
+        fig.savefig(os.path.join(OUT, name + ".png"), dpi=260)
         plt.close(fig)
         print(name)
